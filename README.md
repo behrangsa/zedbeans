@@ -22,6 +22,21 @@ JDK 26 and 27 added no final syntax, so the newest constructs come from Java 25:
 | 9–11 | Modules (`module-info.java`), `var` |
 | ≤ 8 | Everything else: generics, annotations, lambdas, method references, … |
 
+## Installation
+
+This extension is not in the Zed registry. Install it as a dev extension from a clone:
+
+```sh
+git clone https://github.com/behrangsa/zedbeans.git ~/zed-extensions/zedbeans
+```
+
+In Zed, open the command palette, run **`zed: install dev extension`** and select the
+cloned folder. Zed fetches the grammar from GitHub and compiles it; nothing else needs
+to be installed. Keep the clone where it is: Zed links to it rather than copying it.
+
+To update: `git pull` in the clone, then click **Rebuild** on the extension in Zed's
+Extensions page.
+
 ## Grammar
 
 `tree-sitter-java/` is a fork of
@@ -45,11 +60,10 @@ npx tree-sitter parse --quiet ../tests/fixtures/*.java              # must print
 npx tree-sitter query ../languages/java/highlights.scm ../tests/fixtures/Showcase.java
 ```
 
-Zed loads the grammar from this repository through a `file://` URL plus `rev` in
-`extension.toml`. After changing the grammar:
+Zed fetches the grammar from this GitHub repository: `repository` plus `rev` (and
+`path = "tree-sitter-java"`) in `extension.toml`. `rev` must name a commit that
+is already pushed. After changing the grammar:
 
-1. Commit.
-2. Set `rev` to the new commit.
+1. Commit and push the grammar change.
+2. Set `rev` in `extension.toml` to that commit, then commit and push again.
 3. Click **Rebuild** on the extension in Zed's Extensions page.
-
-Install it with the command palette: **`zed: install dev extension`**, then pick this directory.

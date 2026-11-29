@@ -6,6 +6,6 @@ authors = ["Behrang Saeedzadeh"]
 description = "Syntax highlighting for Java (all final language features through Java 27). Nothing else."
 
 [grammars.java]
-repository = "file:///run/media/behrangsa/SD2/Projects/behrangsa/zedbeans"
+repository = "https://github.com/behrangsa/zedbeans"
 rev = "461b0e7c0638fbf7dc5ada03f01cdee53c862d4a"
 path = "tree-sitter-java"
