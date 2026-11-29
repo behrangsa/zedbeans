@@ -134,10 +134,10 @@ public class Showcase<T extends Comparable<? super T>> extends Base implements R
 
     // --- Java 21/22: patterns, switch, unnamed variables -------------------------
     static String describe(Object obj) {
-        if (obj instanceof String s && !s.isEmpty()) {
+        if (obj instanceof final String s && !s.isEmpty()) {
             return "string " + s;
         }
-        if (obj instanceof final Point(int x, _)) {
+        if (obj instanceof Point(int x, _)) {
             return "x=" + x;
         }
         return switch (obj) {

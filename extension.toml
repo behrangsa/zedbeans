@@ -1,11 +1,15 @@
 id = "zedbeans"
-name = "ZedBeans Java Syntax"
-version = "0.1.0"
+name = "ZedBeans Java"
+version = "0.2.0"
 schema_version = 1
 authors = ["Behrang Saeedzadeh"]
-description = "Syntax highlighting for Java (all final language features through Java 27). Nothing else."
+description = "Java syntax highlighting (all final language features through Java 27) and formatting with google-java-format."
 
 [grammars.java]
 repository = "https://github.com/behrangsa/zedbeans"
 rev = "461b0e7c0638fbf7dc5ada03f01cdee53c862d4a"
 path = "tree-sitter-java"
+
+[language_servers.google-java-format]
+name = "google-java-format"
+languages = ["Java"]

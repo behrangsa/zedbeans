@@ -1,7 +1,12 @@
-# ZedBeans Java Syntax
+# ZedBeans Java
 
-A Zed extension that provides **syntax highlighting for `.java` files and nothing else**:
-no language server, outline, indentation rules, bracket matching, comment toggling or runnables.
+A Zed extension for `.java` files that provides exactly two things:
+
+- **Syntax highlighting** for every final Java language feature through Java 27.
+- **Formatting** with the latest [google-java-format](https://github.com/google/google-java-format).
+
+It has no outline, indentation rules, bracket matching, comment toggling, runnables,
+code completion or diagnostics.
 
 ## Language coverage
 
@@ -22,6 +27,63 @@ JDK 26 and 27 added no final syntax, so the newest constructs come from Java 25:
 | 9–11 | Modules (`module-info.java`), `var` |
 | ≤ 8 | Everything else: generics, annotations, lambdas, method references, … |
 
+## Formatting
+
+The extension registers a language server named `google-java-format`. Its only job is
+`textDocument/formatting` and `textDocument/rangeFormatting`. It's a small Node.js shim
+(`lsp/gjf-lsp.js`, run with Zed's bundled Node), and each format request pipes the buffer
+through google-java-format once.
+
+When the server starts, the extension downloads the **latest google-java-format
+release** from GitHub into its work directory. New releases are picked up on the next
+Zed restart. If GitHub can't be reached, it uses the version it downloaded last.
+
+| Platform | What's used |
+|----------|-------------|
+| Linux x86-64 / arm64, macOS Apple Silicon, Windows x86-64 | GraalVM native binary (no JDK needed) |
+| Anything else, e.g. Intel macOS | `-all-deps.jar`, run with a JDK 21+ from `JAVA_HOME` or `PATH` |
+
+### Required setting
+
+Zed formats Java with Prettier by default. To use google-java-format instead, add this
+to your Zed settings:
+
+```jsonc
+"languages": {
+  "Java": {
+    "formatter": { "language_server": { "name": "google-java-format" } }
+    // "format_on_save": "on"   // optional
+  }
+}
+```
+
+Then run **`editor: format`** (Ctrl-Shift-I / Cmd-Shift-I). Formatting a selection uses
+`--lines` and touches only those lines. If the file doesn't parse, nothing changes and
+the error from google-java-format is written to Zed's log (`zed: open log`).
+
+### Options
+
+```jsonc
+"lsp": {
+  "google-java-format": {
+    // Optional: use a specific binary or -all-deps.jar instead of the latest release.
+    "binary": { "path": "/opt/google-java-format/google-java-format" },
+    "settings": {
+      "style": "google",                   // or "aosp" (4-space indentation)
+      "maxLineLength": 100,
+      "skipSortingImports": false,
+      "skipRemovingUnusedImports": false,
+      "skipReflowingLongStrings": false,
+      "skipJavadocFormatting": false,
+      "skipReorderingModifiers": false,
+      "extraArgs": []                      // any other google-java-format flags
+    }
+  }
+}
+```
+
+Changes to `settings` apply to the next format request; no restart is needed.
+
 ## Installation
 
 This extension is not in the Zed registry. Install it as a dev extension from a clone:
@@ -31,8 +93,8 @@ git clone https://github.com/behrangsa/zedbeans.git ~/zed-extensions/zedbeans
 ```
 
 In Zed, open the command palette, run **`zed: install dev extension`** and select the
-cloned folder. Zed fetches the grammar from GitHub and compiles it; nothing else needs
-to be installed. Keep the clone where it is: Zed links to it rather than copying it.
+cloned folder. Zed fetches the grammar from GitHub and compiles the grammar and the Rust extension. This needs
+[Rust](https://rustup.rs) installed via rustup. Keep the clone where it is: Zed links to it rather than copying it.
 
 To update: `git pull` in the clone, then click **Rebuild** on the extension in Zed's
 Extensions page.
@@ -58,7 +120,15 @@ npm run generate   # tree-sitter generate --abi 14
 npm test           # corpus tests, including test/corpus/java25.txt
 npx tree-sitter parse --quiet ../tests/fixtures/*.java              # must print nothing
 npx tree-sitter query ../languages/java/highlights.scm ../tests/fixtures/Showcase.java
+cd ..
+
+# formatter
+cargo build --release --target wasm32-wasip2    # the Rust extension (src/lib.rs)
+node tests/lsp/smoke.mjs /path/to/google-java-format   # LSP shim end-to-end tests
 ```
+
+Building the extension needs Rust with the `wasm32-wasip2` target
+(`rustup target add wasm32-wasip2`). Zed compiles it itself when you install or rebuild the dev extension.
 
 Zed fetches the grammar from this GitHub repository: `repository` plus `rev` (and
 `path = "tree-sitter-java"`) in `extension.toml`. `rev` must name a commit that
