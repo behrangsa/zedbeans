@@ -16,7 +16,7 @@ rev = "6310671b24d4e04b803577b1c675d765cbd5773b"
 
 [grammars.manifest]
 repository = "https://github.com/behrangsa/zedbeans"
-rev = "REPLACE_WITH_COMMIT"
+rev = "5a6d70489b7394ed22619fabfe472fa51f2c1b4a"
 path = "tree-sitter-manifest"
 
 [language_servers.google-java-format]
