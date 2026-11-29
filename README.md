@@ -1,12 +1,13 @@
 # ZedBeans Java
 
-A Zed extension for `.java` files that provides exactly two things:
+A Zed extension for Java projects that provides:
 
-- **Syntax highlighting** for every final Java language feature through Java 27.
-- **Formatting** with the latest [google-java-format](https://github.com/google/google-java-format).
+- **Syntax highlighting** for `.java` files, covering every final Java language feature through Java 27.
+- **Formatting** for `.java` files with the latest [google-java-format](https://github.com/google/google-java-format).
+- **Syntax highlighting** for `.properties` files and JAR manifests (`MANIFEST.MF`).
 
 It has no outline, indentation rules, bracket matching, comment toggling, runnables,
-code completion or diagnostics.
+code completion or diagnostics. Only `.java` files are formatted.
 
 ## Language coverage
 
@@ -26,6 +27,29 @@ JDK 26 and 27 added no final syntax, so the newest constructs come from Java 25:
 | 14 | Switch expressions and `yield` |
 | 9–11 | Modules (`module-info.java`), `var` |
 | ≤ 8 | Everything else: generics, annotations, lambdas, method references, … |
+
+## Properties and manifests
+
+| Language | Files | Grammar |
+|----------|-------|---------|
+| Java Properties | `*.properties` | [tree-sitter-grammars/tree-sitter-properties](https://github.com/tree-sitter-grammars/tree-sitter-properties) (MIT), used unmodified |
+| JAR Manifest | `MANIFEST.MF`, `manifest.mf` | `tree-sitter-manifest/` in this repository |
+
+`.properties` highlighting covers:
+- comments (`#`, `!`)
+- keys, separators (`=`, `:`, whitespace) and values
+- escapes, in keys as well as values
+- line continuations
+- `list[0]` indices
+- Spring/Maven `${NAME:default}` substitutions
+
+Manifest highlighting covers:
+- header names and values, with continuation lines
+- `Manifest-Version` and the `Name:` header that starts each per-entry section
+- version numbers and class names (`Main-Class`, `Premain-Class`, …)
+- `true`/`false` values
+
+Neither file type is formatted: google-java-format only handles Java source.
 
 ## Formatting
 
@@ -126,6 +150,9 @@ npm test           # corpus tests, including test/corpus/java25.txt
 npx tree-sitter parse --quiet ../tests/fixtures/*.java              # must print nothing
 npx tree-sitter query ../languages/java/highlights.scm ../tests/fixtures/Showcase.java
 cd ..
+
+# manifest grammar
+cd tree-sitter-manifest && npx tree-sitter generate --abi 14 && npx tree-sitter test && cd ..
 
 # formatter
 cargo build --release --target wasm32-wasip2    # the Rust extension (src/lib.rs)

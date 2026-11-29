@@ -1,0 +1,124 @@
+================================================================================
+main section only
+================================================================================
+
+Manifest-Version: 1.0
+Created-By: 21.0.9 (Ubuntu)
+
+--------------------------------------------------------------------------------
+
+(manifest
+  (section
+    (header
+      (name)
+      (value))
+    (header
+      (name)
+      (value))))
+
+================================================================================
+main and per-entry sections
+================================================================================
+
+Manifest-Version: 1.0
+Main-Class: com.example.Main
+
+Name: com/example/
+Sealed: true
+
+Name: com/example/util/
+Implementation-Version: 2.1
+
+--------------------------------------------------------------------------------
+
+(manifest
+  (section
+    (header
+      (name)
+      (value))
+    (header
+      (name)
+      (value)))
+  (section
+    (header
+      (name)
+      (value))
+    (header
+      (name)
+      (value)))
+  (section
+    (header
+      (name)
+      (value))
+    (header
+      (name)
+      (value))))
+
+================================================================================
+continuation lines
+================================================================================
+
+Manifest-Version: 1.0
+Class-Path: lib/one.jar lib/two.jar lib/three.jar lib/four.jar lib/five
+ .jar lib/six.jar
+Export-Package: com.example.api;version="1.0.0",com.example.spi;versio
+ n="1.0.0"
+
+--------------------------------------------------------------------------------
+
+(manifest
+  (section
+    (header
+      (name)
+      (value))
+    (header
+      (name)
+      (value))
+    (header
+      (name)
+      (value))))
+
+================================================================================
+empty value and missing space after colon
+================================================================================
+
+Manifest-Version: 1.0
+Empty-Value:
+X-No-Space:value
+
+--------------------------------------------------------------------------------
+
+(manifest
+  (section
+    (header
+      (name)
+      (value))
+    (header
+      (name))
+    (header
+      (name)
+      (value))))
+
+================================================================================
+extra blank lines
+================================================================================
+
+
+Manifest-Version: 1.0
+
+
+
+Name: a/b/
+
+
+--------------------------------------------------------------------------------
+
+(manifest
+  (section
+    (header
+      (name)
+      (value)))
+  (section
+    (header
+      (name)
+      (value))))

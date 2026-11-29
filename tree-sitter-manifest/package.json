@@ -1,0 +1,14 @@
+{
+  "name": "tree-sitter-manifest",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tree-sitter grammar for JAR manifest files (META-INF/MANIFEST.MF)",
+  "license": "MIT",
+  "devDependencies": {
+    "tree-sitter-cli": "~0.25.10"
+  },
+  "scripts": {
+    "generate": "tree-sitter generate --abi 14",
+    "test": "tree-sitter test"
+  }
+}

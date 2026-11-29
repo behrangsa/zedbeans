@@ -1,0 +1,22 @@
+Manifest-Version: 1.0
+Created-By: 25.0.1 (Oracle Corporation)
+Main-Class: com.example.app.Main
+Launcher-Agent-Class: com.example.agent.Agent
+Automatic-Module-Name: com.example.app
+Implementation-Title: Example App
+Implementation-Version: 2.3.1
+Implementation-Vendor: Example Org
+Multi-Release: true
+Class-Path: lib/commons-lang3-3.17.0.jar lib/slf4j-api-2.0.16.jar lib/jack
+ son-databind-2.18.2.jar lib/jackson-core-2.18.2.jar
+Add-Opens: java.base/java.lang java.base/java.util
+Export-Package:
+ com.example.api;version="2.3.1",com.example.spi;version="2.3.1"
+
+Name: com/example/app/
+Sealed: true
+Specification-Version: 2.3
+
+Name: com/example/app/internal/Secret.class
+SHA-256-Digest: 2l5uWkJTj6YTXcnL3eM5o1SJ0P1e6m8WbXq8Yk8Nx0E=
+Sealed: false

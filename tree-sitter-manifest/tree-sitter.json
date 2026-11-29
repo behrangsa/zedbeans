@@ -1,0 +1,18 @@
+{
+  "grammars": [
+    {
+      "name": "manifest",
+      "camelcase": "Manifest",
+      "scope": "source.manifest",
+      "path": ".",
+      "file-types": ["MANIFEST.MF", "manifest.mf"]
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "JAR manifest grammar for tree-sitter",
+    "authors": [{ "name": "Behrang Saeedzadeh" }],
+    "links": { "repository": "https://github.com/behrangsa/zedbeans" }
+  }
+}

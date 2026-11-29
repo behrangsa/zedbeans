@@ -1,0 +1,3 @@
+name = "JAR Manifest"
+grammar = "manifest"
+path_suffixes = ["MANIFEST.MF", "manifest.mf"]

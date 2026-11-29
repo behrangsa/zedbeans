@@ -1,0 +1,3 @@
+name = "Java Properties"
+grammar = "properties"
+path_suffixes = ["properties"]
