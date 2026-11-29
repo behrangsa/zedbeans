@@ -33,7 +33,7 @@ JDK 26 and 27 added no final syntax, so the newest constructs come from Java 25:
 | Language | Files | Grammar |
 |----------|-------|---------|
 | Java Properties | `*.properties` | [tree-sitter-grammars/tree-sitter-properties](https://github.com/tree-sitter-grammars/tree-sitter-properties) (MIT), used unmodified |
-| JAR Manifest | `MANIFEST.MF`, `manifest.mf` | `tree-sitter-manifest/` in this repository |
+| JAR Manifest | `MANIFEST.MF`, `manifest.mf`, signature files (`*.SF`) | `tree-sitter-manifest/` in this repository |
 
 `.properties` highlighting covers:
 - comments (`#`, `!`)
@@ -49,7 +49,10 @@ Manifest highlighting covers:
 - version numbers and class names (`Main-Class`, `Premain-Class`, …)
 - `true`/`false` values
 
-Neither file type is formatted: google-java-format only handles Java source.
+JAR signature files (`META-INF/*.SF`, written by `jarsigner`) use the manifest format, so
+they get the same highlighting.
+
+None of these file types are formatted: google-java-format only handles Java source.
 
 ## Formatting
 

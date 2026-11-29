@@ -5,7 +5,7 @@
       "camelcase": "Manifest",
       "scope": "source.manifest",
       "path": ".",
-      "file-types": ["MANIFEST.MF", "manifest.mf"]
+      "file-types": ["MANIFEST.MF", "manifest.mf", "SF"]
     }
   ],
   "metadata": {

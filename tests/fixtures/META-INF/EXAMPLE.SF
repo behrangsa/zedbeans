@@ -1,0 +1,11 @@
+Signature-Version: 1.0
+Created-By: 25.0.1 (Oracle Corporation)
+SHA-256-Digest-Manifest: 3fQ0yWkVx6n1oZpG2mT9cR8aL5bE7uH4sJ1dK0wY2Xo=
+SHA-256-Digest-Manifest-Main-Attributes: Qm9vR3l0aGVyZUlzTm9TcG9vbkFuZEl0SXNG
+ dW5ueQ==
+
+Name: com/example/app/Main.class
+SHA-256-Digest: kM1fT5pZ3yL8wQ2rN6vB0cX4hJ9gD7eA1sU5oI3tY8E=
+
+Name: com/example/app/internal/Secret.class
+SHA-256-Digest: 9pW2xR6tK1mY4nB8vC3zL7qJ0hG5fD2sA6eU1oI4rT0=
