@@ -1,0 +1,3 @@
+name = "JAR Signature File"
+grammar = "manifest"
+path_suffixes = ["SF"]

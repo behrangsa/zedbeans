@@ -4,7 +4,7 @@ A Zed extension for Java projects that provides:
 
 - **Syntax highlighting** for `.java` files, covering every final Java language feature through Java 27.
 - **Formatting** for `.java` files with the latest [google-java-format](https://github.com/google/google-java-format).
-- **Syntax highlighting** for `.properties` files and JAR manifests (`MANIFEST.MF`).
+- **Syntax highlighting** for `.properties` files, JAR manifests (`MANIFEST.MF`) and JAR signature files (`*.SF`).
 
 It has no outline, indentation rules, bracket matching, comment toggling, runnables,
 code completion or diagnostics. Only `.java` files are formatted.
@@ -33,7 +33,8 @@ JDK 26 and 27 added no final syntax, so the newest constructs come from Java 25:
 | Language | Files | Grammar |
 |----------|-------|---------|
 | Java Properties | `*.properties` | [tree-sitter-grammars/tree-sitter-properties](https://github.com/tree-sitter-grammars/tree-sitter-properties) (MIT), used unmodified |
-| JAR Manifest | `MANIFEST.MF`, `manifest.mf`, signature files (`*.SF`) | `tree-sitter-manifest/` in this repository |
+| JAR Manifest | `MANIFEST.MF`, `manifest.mf` | `tree-sitter-manifest/` in this repository |
+| JAR Signature File | `*.SF` | `tree-sitter-manifest/` (same grammar) |
 
 `.properties` highlighting covers:
 - comments (`#`, `!`)
@@ -49,8 +50,8 @@ Manifest highlighting covers:
 - version numbers and class names (`Main-Class`, `Premain-Class`, …)
 - `true`/`false` values
 
-JAR signature files (`META-INF/*.SF`, written by `jarsigner`) use the manifest format, so
-they get the same highlighting.
+JAR signature files (`META-INF/*.SF`, written by `jarsigner`) use the manifest format. They
+show up as their own language but get the same highlighting.
 
 None of these file types are formatted: google-java-format only handles Java source.
 

@@ -1,4 +1,5 @@
-; JAR manifest (META-INF/MANIFEST.MF) and signature file (META-INF/*.SF) highlighting for Zed.
+; JAR manifest (META-INF/MANIFEST.MF) highlighting for Zed.
+; languages/jar-signature/highlights.scm must stay identical to this file.
 ; When several patterns capture the same node, the later one wins.
 
 (name) @property
