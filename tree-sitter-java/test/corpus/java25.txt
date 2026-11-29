@@ -1,0 +1,386 @@
+================================================================================
+module import declaration (JEP 511)
+================================================================================
+
+import module java.base;
+import module java.net.http;
+
+--------------------------------------------------------------------------------
+
+(program
+  (import_declaration
+    (scoped_identifier
+      (identifier)
+      (identifier)))
+  (import_declaration
+    (scoped_identifier
+      (scoped_identifier
+        (identifier)
+        (identifier))
+      (identifier))))
+
+================================================================================
+package named module is an ordinary import
+================================================================================
+
+import module.foo.Bar;
+import module.foo.*;
+
+--------------------------------------------------------------------------------
+
+(program
+  (import_declaration
+    (scoped_identifier
+      (scoped_identifier
+        (identifier)
+        (identifier))
+      (identifier)))
+  (import_declaration
+    (scoped_identifier
+      (identifier)
+      (identifier))
+    (asterisk)))
+
+================================================================================
+flexible constructor bodies (JEP 513)
+================================================================================
+
+class C extends B {
+  C(int v) {
+    if (v < 0) throw new IllegalArgumentException();
+    var w = v * 2;
+    super(w);
+    field = w;
+  }
+  C() {
+    int k = 1;
+    this(k);
+  }
+  C(Outer o) {
+    requireNonNull(o);
+    o.super();
+  }
+}
+
+--------------------------------------------------------------------------------
+
+(program
+  (class_declaration
+    (identifier)
+    (superclass
+      (type_identifier))
+    (class_body
+      (constructor_declaration
+        (identifier)
+        (formal_parameters
+          (formal_parameter
+            (integral_type)
+            (identifier)))
+        (constructor_body
+          (if_statement
+            (parenthesized_expression
+              (binary_expression
+                (identifier)
+                (decimal_integer_literal)))
+            (throw_statement
+              (object_creation_expression
+                (type_identifier)
+                (argument_list))))
+          (local_variable_declaration
+            (type_identifier)
+            (variable_declarator
+              (identifier)
+              (binary_expression
+                (identifier)
+                (decimal_integer_literal))))
+          (explicit_constructor_invocation
+            (super)
+            (argument_list
+              (identifier)))
+          (expression_statement
+            (assignment_expression
+              (identifier)
+              (identifier)))))
+      (constructor_declaration
+        (identifier)
+        (formal_parameters)
+        (constructor_body
+          (local_variable_declaration
+            (integral_type)
+            (variable_declarator
+              (identifier)
+              (decimal_integer_literal)))
+          (explicit_constructor_invocation
+            (this)
+            (argument_list
+              (identifier)))))
+      (constructor_declaration
+        (identifier)
+        (formal_parameters
+          (formal_parameter
+            (type_identifier)
+            (identifier)))
+        (constructor_body
+          (expression_statement
+            (method_invocation
+              (identifier)
+              (argument_list
+                (identifier))))
+          (explicit_constructor_invocation
+            (identifier)
+            (super)
+            (argument_list)))))))
+
+================================================================================
+compact source file with instance main (JEP 512)
+================================================================================
+
+final String GREETING = "Hello";
+private static int calls = 0;
+
+String greet(String name) {
+  return GREETING + name;
+}
+
+void main() {
+  IO.println(greet("Zed"));
+}
+
+--------------------------------------------------------------------------------
+
+(program
+  (local_variable_declaration
+    (modifiers)
+    (type_identifier)
+    (variable_declarator
+      (identifier)
+      (string_literal
+        (string_fragment))))
+  (local_variable_declaration
+    (modifiers)
+    (integral_type)
+    (variable_declarator
+      (identifier)
+      (decimal_integer_literal)))
+  (method_declaration
+    (type_identifier)
+    (identifier)
+    (formal_parameters
+      (formal_parameter
+        (type_identifier)
+        (identifier)))
+    (block
+      (return_statement
+        (binary_expression
+          (identifier)
+          (identifier)))))
+  (method_declaration
+    (void_type)
+    (identifier)
+    (formal_parameters)
+    (block
+      (expression_statement
+        (method_invocation
+          (identifier)
+          (identifier)
+          (argument_list
+            (method_invocation
+              (identifier)
+              (argument_list
+                (string_literal
+                  (string_fragment))))))))))
+
+================================================================================
+unnamed variables and patterns (Java 22)
+================================================================================
+
+void f() {
+  var _ = g();
+  for (var _ : list) {}
+  try (var _ = open()) {} catch (Exception _) {}
+  if (o instanceof Point(int x, _)) {}
+  switch (o) {
+    case Integer _ -> {}
+    case Long _, Short _ -> {}
+    case Pair(Point(var x, _), _) -> {}
+  }
+}
+
+--------------------------------------------------------------------------------
+
+(program
+  (method_declaration
+    (void_type)
+    (identifier)
+    (formal_parameters)
+    (block
+      (local_variable_declaration
+        (type_identifier)
+        (variable_declarator
+          (underscore_pattern)
+          (method_invocation
+            (identifier)
+            (argument_list))))
+      (enhanced_for_statement
+        (type_identifier)
+        (underscore_pattern)
+        (identifier)
+        (block))
+      (try_with_resources_statement
+        (resource_specification
+          (resource
+            (type_identifier)
+            (underscore_pattern)
+            (method_invocation
+              (identifier)
+              (argument_list))))
+        (block)
+        (catch_clause
+          (catch_formal_parameter
+            (catch_type
+              (type_identifier))
+            (underscore_pattern))
+          (block)))
+      (if_statement
+        (parenthesized_expression
+          (instanceof_expression
+            (identifier)
+            (record_pattern
+              (identifier)
+              (record_pattern_body
+                (record_pattern_component
+                  (integral_type)
+                  (identifier))
+                (record_pattern_component
+                  (underscore_pattern))))))
+        (block))
+      (switch_expression
+        (parenthesized_expression
+          (identifier))
+        (switch_block
+          (switch_rule
+            (switch_label
+              (pattern
+                (type_pattern
+                  (type_identifier)
+                  (underscore_pattern))))
+            (block))
+          (switch_rule
+            (switch_label
+              (pattern
+                (type_pattern
+                  (type_identifier)
+                  (underscore_pattern)))
+              (pattern
+                (type_pattern
+                  (type_identifier)
+                  (underscore_pattern))))
+            (block))
+          (switch_rule
+            (switch_label
+              (pattern
+                (record_pattern
+                  (identifier)
+                  (record_pattern_body
+                    (record_pattern
+                      (identifier)
+                      (record_pattern_body
+                        (record_pattern_component
+                          (type_identifier)
+                          (identifier))
+                        (record_pattern_component
+                          (underscore_pattern))))
+                    (record_pattern_component
+                      (underscore_pattern))))))
+            (block)))))))
+
+================================================================================
+case null, default and guards
+================================================================================
+
+void f() {
+  switch (o) {
+    case null, default -> {}
+  }
+  switch (s) {
+    case "a", "b":
+      break;
+    case null, default:
+      break;
+  }
+  var r = switch (o) {
+    case Integer i when i > 0 -> i;
+    case String s when s.isEmpty() -> 0;
+    default -> -1;
+  };
+}
+
+--------------------------------------------------------------------------------
+
+(program
+  (method_declaration
+    (void_type)
+    (identifier)
+    (formal_parameters)
+    (block
+      (switch_expression
+        (parenthesized_expression
+          (identifier))
+        (switch_block
+          (switch_rule
+            (switch_label
+              (null_literal))
+            (block))))
+      (switch_expression
+        (parenthesized_expression
+          (identifier))
+        (switch_block
+          (switch_block_statement_group
+            (switch_label
+              (string_literal
+                (string_fragment))
+              (string_literal
+                (string_fragment)))
+            (break_statement))
+          (switch_block_statement_group
+            (switch_label
+              (null_literal))
+            (break_statement))))
+      (local_variable_declaration
+        (type_identifier)
+        (variable_declarator
+          (identifier)
+          (switch_expression
+            (parenthesized_expression
+              (identifier))
+            (switch_block
+              (switch_rule
+                (switch_label
+                  (pattern
+                    (type_pattern
+                      (type_identifier)
+                      (identifier)))
+                  (guard
+                    (binary_expression
+                      (identifier)
+                      (decimal_integer_literal))))
+                (expression_statement
+                  (identifier)))
+              (switch_rule
+                (switch_label
+                  (pattern
+                    (type_pattern
+                      (type_identifier)
+                      (identifier)))
+                  (guard
+                    (method_invocation
+                      (identifier)
+                      (identifier)
+                      (argument_list))))
+                (expression_statement
+                  (decimal_integer_literal)))
+              (switch_rule
+                (switch_label)
+                (expression_statement
+                  (unary_expression
+                    (decimal_integer_literal)))))))))))

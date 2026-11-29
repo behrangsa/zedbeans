@@ -1,0 +1,14 @@
+{
+  "name": "tree-sitter-java-zedbeans",
+  "version": "0.23.5-zedbeans.1",
+  "private": true,
+  "description": "Fork of tree-sitter-java limited to final Java language features (through Java 27), used by the ZedBeans Zed extension",
+  "license": "MIT",
+  "devDependencies": {
+    "tree-sitter-cli": "~0.25.10"
+  },
+  "scripts": {
+    "generate": "tree-sitter generate --abi 14",
+    "test": "tree-sitter test"
+  }
+}

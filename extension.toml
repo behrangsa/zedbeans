@@ -1,0 +1,11 @@
+id = "zedbeans"
+name = "ZedBeans Java Syntax"
+version = "0.1.0"
+schema_version = 1
+authors = ["Behrang Saeedzadeh"]
+description = "Syntax highlighting for Java (all final language features through Java 27). Nothing else."
+
+[grammars.java]
+repository = "file:///run/media/behrangsa/SD2/Projects/behrangsa/zedbeans"
+rev = "REPLACE_WITH_COMMIT"
+path = "tree-sitter-java"

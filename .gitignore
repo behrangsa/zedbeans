@@ -1,0 +1,9 @@
+# Written by Zed when it installs/builds the dev extension
+/grammars/
+/extension.wasm
+# tree-sitter tooling
+node_modules/
+*.wasm
+*.so
+*.dylib
+tree-sitter-java/build/
