@@ -10,7 +10,19 @@
 "use strict";
 
 const { spawn } = require("node:child_process");
+const { appendFileSync } = require("node:fs");
 const { fileURLToPath } = require("node:url");
+
+// Set GJF_LSP_TRACE=/path/to/file to append every JSON-RPC message to that file.
+const TRACE_FILE = process.env.GJF_LSP_TRACE;
+function trace(direction, message) {
+  if (!TRACE_FILE) return;
+  try {
+    appendFileSync(TRACE_FILE, `${new Date().toISOString()} ${direction} ${JSON.stringify(message)}\n`);
+  } catch {
+    // Tracing must never break the server.
+  }
+}
 
 const FORMAT_TIMEOUT_MS = 30_000;
 
@@ -41,13 +53,14 @@ const target = parseArgs(process.argv.slice(2));
 
 let options = {};
 
+function isObject(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+// Accept either the bare settings object or one nested under the server name.
 function setOptions(value) {
-  if (value && typeof value === "object") {
-    // Accept either the bare settings object or one nested under the server name.
-    options = value["google-java-format"] && typeof value["google-java-format"] === "object"
-      ? value["google-java-format"]
-      : value;
-  }
+  if (!isObject(value)) return;
+  options = isObject(value["google-java-format"]) ? value["google-java-format"] : value;
 }
 
 function gjfFlags() {
@@ -163,6 +176,7 @@ function minimalEdit(oldText, newText) {
 // ---------------------------------------------------------------------------
 
 function send(message) {
+  trace("->", message);
   const body = JSON.stringify({ jsonrpc: "2.0", ...message });
   process.stdout.write(`Content-Length: ${Buffer.byteLength(body, "utf8")}\r\n\r\n${body}`);
 }
@@ -176,6 +190,29 @@ const MessageType = { Error: 1, Warning: 2, Info: 3 };
 
 const documents = new Map();
 let shutdownRequested = false;
+let clientSupportsConfiguration = false;
+
+// Requests this server sends to the client, keyed by id.
+let nextRequestId = 1;
+const pendingRequests = new Map();
+function request(method, params, onResult) {
+  const id = `gjf-${nextRequestId++}`;
+  pendingRequests.set(id, onResult);
+  send({ id, method, params });
+}
+
+// Pull the current settings from the client (workspace/configuration).
+// Zed answers from the extension's workspace configuration, which is the
+// `lsp.google-java-format.settings` object.
+function pullConfiguration() {
+  if (!clientSupportsConfiguration) return;
+  request("workspace/configuration", { items: [{ section: "google-java-format" }, {}] }, (result) => {
+    if (Array.isArray(result)) {
+      const found = result.find(isObject);
+      if (found) setOptions(found);
+    }
+  });
+}
 
 async function format(id, params, extraFlags) {
   const uri = params?.textDocument?.uri;
@@ -202,8 +239,17 @@ function handle(msg) {
   const { id, method, params } = msg;
   const isRequest = id !== undefined && id !== null;
 
+  // A response to one of our own requests.
+  if (method === undefined) {
+    const onResult = pendingRequests.get(id);
+    pendingRequests.delete(id);
+    if (onResult && msg.error === undefined) onResult(msg.result);
+    return;
+  }
+
   switch (method) {
     case "initialize":
+      clientSupportsConfiguration = params?.capabilities?.workspace?.configuration === true;
       setOptions(params?.initializationOptions);
       respond(id, {
         capabilities: {
@@ -215,9 +261,13 @@ function handle(msg) {
       });
       return;
     case "initialized":
+      pullConfiguration();
       return;
     case "workspace/didChangeConfiguration":
+      // Push model: settings in the notification. Pull model: settings is
+      // null/empty and the server is expected to ask. Support both.
       setOptions(params?.settings);
+      pullConfiguration();
       return;
     case "textDocument/didOpen":
       documents.set(params.textDocument.uri, params.textDocument.text);
@@ -279,6 +329,7 @@ process.stdin.on("data", (chunk) => {
       process.stderr.write(`gjf-lsp: invalid JSON: ${err.message}\n`);
       continue;
     }
+    trace("<-", msg);
     try {
       handle(msg);
     } catch (err) {

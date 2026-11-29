@@ -19,7 +19,9 @@ const gjfDirect = (text, args = []) =>
   execFileSync(gjf, [...args, "-"], { input: text, encoding: "utf8" });
 
 // --- minimal LSP client -------------------------------------------------------
-function startServer(initializationOptions) {
+// `configuration` (optional) is what this fake client answers to the server's
+// workspace/configuration requests, like Zed does from the extension's settings.
+function startServer({ configuration } = {}) {
   const child = spawn(process.execPath, [path.join(root, "lsp/gjf-lsp.js"), "--gjf", gjf], {
     stdio: ["pipe", "pipe", "inherit"],
   });
@@ -27,6 +29,8 @@ function startServer(initializationOptions) {
   let nextId = 1;
   const pending = new Map();
   const notifications = [];
+  const configWaiters = [];
+  let write;
   child.stdout.on("data", (chunk) => {
     buf = Buffer.concat([buf, chunk]);
     for (;;) {
@@ -36,13 +40,16 @@ function startServer(initializationOptions) {
       if (buf.length < end + 4 + len) return;
       const msg = JSON.parse(buf.subarray(end + 4, end + 4 + len).toString("utf8"));
       buf = buf.subarray(end + 4 + len);
-      if (msg.id !== undefined && pending.has(msg.id)) {
+      if (msg.method === "workspace/configuration" && msg.id !== undefined) {
+        write({ id: msg.id, result: msg.params.items.map((item) => (item.section ? null : configuration ?? null)) });
+        configWaiters.splice(0).forEach((resolve) => resolve(msg));
+      } else if (msg.id !== undefined && pending.has(msg.id)) {
         pending.get(msg.id)(msg);
         pending.delete(msg.id);
       } else notifications.push(msg);
     }
   });
-  const write = (msg) => {
+  write = (msg) => {
     const body = JSON.stringify({ jsonrpc: "2.0", ...msg });
     child.stdin.write(`Content-Length: ${Buffer.byteLength(body)}\r\n\r\n${body}`);
   };
@@ -54,7 +61,8 @@ function startServer(initializationOptions) {
     });
   const notify = (method, params) => write({ method, params });
   const exited = new Promise((resolve) => child.on("exit", (code) => resolve(code)));
-  return { request, notify, exited, notifications, initializationOptions };
+  const nextConfigurationRequest = () => new Promise((resolve) => configWaiters.push(resolve));
+  return { request, notify, exited, notifications, nextConfigurationRequest };
 }
 
 // --- applying LSP edits -----------------------------------------------------------
@@ -86,9 +94,9 @@ const fixture = path.join(root, "tests/fixtures/Unformatted.java");
 const uri = pathToFileURL(fixture).href;
 const messy = readFileSync(fixture, "utf8");
 
-async function session(initializationOptions, body) {
-  const s = startServer();
-  const init = await s.request("initialize", { processId: process.pid, rootUri: null, capabilities: {}, initializationOptions });
+async function session(initializationOptions, body, { configuration, capabilities = {} } = {}) {
+  const s = startServer({ configuration });
+  const init = await s.request("initialize", { processId: process.pid, rootUri: null, capabilities, initializationOptions });
   s.notify("initialized", {});
   await body(s, init);
   await s.request("shutdown", null);
@@ -149,6 +157,20 @@ await test("options via workspace/didChangeConfiguration", () =>
     assert.equal(applyEdits(messy, res.result),
       gjfDirect(messy, ["--aosp", "--max-line-length=80", "--skip-removing-unused-imports"]));
   }));
+
+await test("options pulled via workspace/configuration (Zed's model)", () =>
+  session(undefined, async (s) => {
+    // Initial pull after `initialized`.
+    await s.nextConfigurationRequest();
+    // Zed sends didChangeConfiguration without the settings; the server must pull them.
+    const pulled = s.nextConfigurationRequest();
+    s.notify("workspace/didChangeConfiguration", { settings: null });
+    await pulled;
+    await new Promise((r) => setTimeout(r, 50)); // let the server process the response
+    s.notify("textDocument/didOpen", { textDocument: { uri, languageId: "java", version: 1, text: messy } });
+    const res = await s.request("textDocument/formatting", { textDocument: { uri }, options: {} });
+    assert.equal(applyEdits(messy, res.result), gjfDirect(messy, ["--aosp"]));
+  }, { configuration: { style: "aosp" }, capabilities: { workspace: { configuration: true } } }));
 
 await test("range formatting only touches the selected lines", () =>
   session(undefined, async (s) => {

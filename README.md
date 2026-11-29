@@ -84,6 +84,10 @@ the error from google-java-format is written to Zed's log (`zed: open log`).
 
 Changes to `settings` apply to the next format request; no restart is needed.
 
+**Troubleshooting.** To log every message between Zed and the formatter server, set
+`"binary": { "env": { "GJF_LSP_TRACE": "/tmp/gjf-lsp-trace.log" } }` under
+`lsp.google-java-format`, then run `editor: restart language server`.
+
 ## Installation
 
 This extension is not in the Zed registry. Install it as a dev extension from a clone:
@@ -97,7 +101,8 @@ cloned folder. Zed fetches the grammar from GitHub and compiles the grammar and 
 [Rust](https://rustup.rs) installed via rustup. Keep the clone where it is: Zed links to it rather than copying it.
 
 To update: `git pull` in the clone, then click **Rebuild** on the extension in Zed's
-Extensions page.
+Extensions page. Rebuilding stops the formatter server, and Zed doesn't restart it for
+Java files that are already open. Run `editor: restart language server`, or reopen them.
 
 ## Grammar
 
